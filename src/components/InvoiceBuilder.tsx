@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Company, Client, InvoiceItem, Invoice, Product } from "../types";
+import { api } from "../api";
 import { Plus, Trash2, Printer, Save, FileText, CheckCircle, ShieldAlert, Languages, Info, FileSpreadsheet, X, Download, Upload } from "lucide-react";
 import { amountToLetters } from "../utils/numberToLetters";
 import QRCode from "qrcode";
@@ -68,33 +69,22 @@ export default function InvoiceBuilder() {
   const fetchInitialData = async () => {
     try {
       setLoading(true);
-      const [compRes, cliRes, invRes, prodRes] = await Promise.all([
-        fetch("/api/companies"),
-        fetch("/api/clients"),
-        fetch("/api/invoices"),
-        fetch("/api/products")
+      const [comps, clis, invs, prods] = await Promise.all([
+        api.getCompanies(),
+        api.getClients(),
+        api.getInvoices(),
+        api.getProducts()
       ]);
 
-      if (compRes.ok) {
-        const comps = await compRes.json();
-        setCompanies(comps);
-        if (comps.length > 0) setSelectedCompanyId(comps[0].id.toString());
-      }
-      if (cliRes.ok) {
-        const clis = await cliRes.json();
-        setClients(clis);
-        if (clis.length > 0) setSelectedClientId(clis[0].id.toString());
-      }
-      if (invRes.ok) {
-        const invs = await invRes.json();
-        setSavedInvoices(invs);
-      }
-      if (prodRes.ok) {
-        const prods = await prodRes.json();
-        setSavedProducts(prods);
-      }
+      setCompanies(comps);
+      if (comps.length > 0) setSelectedCompanyId(comps[0].id.toString());
 
-      // Pre-fill invoice number with custom format
+      setClients(clis);
+      if (clis.length > 0) setSelectedClientId(clis[0].id.toString());
+
+      setSavedInvoices(invs);
+      setSavedProducts(prods);
+
       const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
       setInvoiceNumber(`FACT-${dateStr}-${Math.floor(100 + Math.random() * 900)}`);
       setInvoiceDate(new Date().toISOString().slice(0, 10));
@@ -108,11 +98,8 @@ export default function InvoiceBuilder() {
 
   const fetchInvoicesOnly = async () => {
     try {
-      const res = await fetch("/api/invoices");
-      if (res.ok) {
-        const data = await res.json();
-        setSavedInvoices(data);
-      }
+      const data = await api.getInvoices();
+      setSavedInvoices(data);
     } catch (err) {
       console.error("Error fetching invoices:", err);
     }
@@ -209,19 +196,9 @@ export default function InvoiceBuilder() {
     }
 
     try {
-      const res = await fetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ description: desc.trim(), unit_price: price })
-      });
-
-      if (res.ok) {
-        const newlyAdded = await res.json();
-        setSavedProducts([newlyAdded, ...savedProducts]);
-        showNotification("success", `"${desc}" successfully saved to Items Registry.`);
-      } else {
-        showNotification("error", "Failed to register item in SQLite database.");
-      }
+      const newlyAdded = await api.createProduct({ description: desc.trim(), unit_price: price });
+      setSavedProducts([newlyAdded, ...savedProducts]);
+      showNotification("success", `"${desc}" successfully saved to Items Registry.`);
     } catch (err) {
       showNotification("error", "Network error while saving item to registry.");
     }
@@ -230,22 +207,14 @@ export default function InvoiceBuilder() {
   // Direct save of invoice helper (POST or PUT)
   const saveInvoiceDirect = async (payload: Invoice, existingId?: number) => {
     try {
-      const url = existingId !== undefined ? `/api/invoices/${existingId}` : "/api/invoices";
-      const method = existingId !== undefined ? "PUT" : "POST";
-
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      if (res.ok) {
-        showNotification("success", existingId !== undefined ? "Invoice successfully updated." : "Invoice successfully saved to database.");
-        fetchInvoicesOnly();
+      if (existingId !== undefined) {
+        await api.updateInvoice(existingId, payload);
+        showNotification("success", "Invoice successfully updated.");
       } else {
-        const err = await res.json();
-        showNotification("error", err.error || "Failed to save invoice.");
+        await api.createInvoice(payload);
+        showNotification("success", "Invoice successfully saved to database.");
       }
+      fetchInvoicesOnly();
     } catch (err) {
       showNotification("error", "Network error while saving invoice.");
     }
@@ -532,13 +501,9 @@ export default function InvoiceBuilder() {
   // Delete recorded invoice
   const handleDeleteInvoice = async (id: number) => {
     try {
-      const res = await fetch(`/api/invoices/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        showNotification("success", "Invoice record deleted successfully.");
-        fetchInvoicesOnly();
-      } else {
-        showNotification("error", "Failed to delete record.");
-      }
+      await api.deleteInvoice(id);
+      showNotification("success", "Invoice record deleted successfully.");
+      fetchInvoicesOnly();
     } catch (err) {
       showNotification("error", "Network error.");
     }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Client } from "../types";
+import { api } from "../api";
 import { Plus, Edit2, Trash2, User, ShieldAlert, CheckCircle } from "lucide-react";
 
 export default function ClientsManager() {
@@ -28,11 +29,8 @@ export default function ClientsManager() {
   const fetchClients = async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/clients");
-      if (res.ok) {
-        const data = await res.json();
-        setClients(data);
-      }
+      const data = await api.getClients();
+      setClients(data);
     } catch (err) {
       showNotification("error", "Failed to load clients");
     } finally {
@@ -76,35 +74,15 @@ export default function ClientsManager() {
 
     try {
       if (editingClient) {
-        // Edit existing
-        const res = await fetch(`/api/clients/${editingClient.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          showNotification("success", t("success"));
-          setIsFormOpen(false);
-          fetchClients();
-        } else {
-          const err = await res.json();
-          showNotification("error", err.error || "Failed to update client");
-        }
+        await api.updateClient(editingClient.id, payload);
+        showNotification("success", t("success"));
+        setIsFormOpen(false);
+        fetchClients();
       } else {
-        // Add new
-        const res = await fetch("/api/clients", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          showNotification("success", t("success"));
-          setIsFormOpen(false);
-          fetchClients();
-        } else {
-          const err = await res.json();
-          showNotification("error", err.error || "Failed to create client");
-        }
+        await api.createClient(payload);
+        showNotification("success", t("success"));
+        setIsFormOpen(false);
+        fetchClients();
       }
     } catch (err) {
       showNotification("error", t("error"));
@@ -113,13 +91,9 @@ export default function ClientsManager() {
 
   const handleDelete = async (id: number) => {
     try {
-      const res = await fetch(`/api/clients/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        showNotification("success", "Client deleted successfully");
-        fetchClients();
-      } else {
-        showNotification("error", "Failed to delete client");
-      }
+      await api.deleteClient(id);
+      showNotification("success", "Client deleted successfully");
+      fetchClients();
     } catch (err) {
       showNotification("error", t("error"));
     }

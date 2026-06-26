@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Product } from "../types";
+import { api } from "../api";
 import { Plus, Edit2, Trash2, Package, ShieldAlert, CheckCircle, Search, Tag, Upload, X, FileSpreadsheet, Download } from "lucide-react";
 
 export default function ProductsManager() {
@@ -32,11 +33,8 @@ export default function ProductsManager() {
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/products");
-      if (res.ok) {
-        const data = await res.json();
-        setProducts(data);
-      }
+      const data = await api.getProducts();
+      setProducts(data);
     } catch (err) {
       showNotification("error", "Failed to load products registry");
     } finally {
@@ -65,15 +63,11 @@ export default function ProductsManager() {
 
   const handleDelete = async (id: number) => {
     try {
-      const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        showNotification("success", "Item removed from saved registry.");
-        setProducts(products.filter((p) => p.id !== id));
-      } else {
-        showNotification("error", "Failed to delete item.");
-      }
+      await api.deleteProduct(id);
+      showNotification("success", "Item removed from saved registry.");
+      setProducts(products.filter((p) => p.id !== id));
     } catch (err) {
-      showNotification("error", "Network error.");
+      showNotification("error", "Failed to delete item.");
     }
   };
 
@@ -96,35 +90,15 @@ export default function ProductsManager() {
 
     try {
       if (editingProduct) {
-        // Update
-        const res = await fetch(`/api/products/${editingProduct.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          showNotification("success", "Item updated successfully.");
-          const updated = await res.json();
-          setProducts(products.map((p) => (p.id === editingProduct.id ? updated : p)));
-          setIsFormOpen(false);
-        } else {
-          showNotification("error", "Failed to update item details.");
-        }
+        const updated = await api.updateProduct(editingProduct.id, payload);
+        showNotification("success", "Item updated successfully.");
+        setProducts(products.map((p) => (p.id === editingProduct.id ? updated : p)));
+        setIsFormOpen(false);
       } else {
-        // Create
-        const res = await fetch("/api/products", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          showNotification("success", "Item registered successfully.");
-          const newlyAdded = await res.json();
-          setProducts([newlyAdded, ...products]);
-          setIsFormOpen(false);
-        } else {
-          showNotification("error", "Failed to save item in registry.");
-        }
+        const newlyAdded = await api.createProduct(payload);
+        showNotification("success", "Item registered successfully.");
+        setProducts([newlyAdded, ...products]);
+        setIsFormOpen(false);
       }
     } catch (err) {
       showNotification("error", "Network error communicating with SQLite.");
@@ -193,28 +167,16 @@ export default function ProductsManager() {
 
     setIsImporting(true);
     try {
-      const payload = {
-        items: validItems.map(item => ({
-          description: item.description,
-          unit_price: item.unitPrice
-        }))
-      };
+      const items = validItems.map(item => ({
+        description: item.description,
+        unit_price: item.unitPrice
+      }));
 
-      const res = await fetch("/api/products/batch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      if (res.ok) {
-        const updatedProducts = await res.json();
-        setProducts(updatedProducts);
-        showNotification("success", `Successfully imported ${validItems.length} items to saved registry!`);
-        setIsBatchOpen(false);
-        setBatchText("");
-      } else {
-        showNotification("error", "Failed to import items.");
-      }
+      const updatedProducts = await api.batchCreateProducts(items);
+      setProducts(updatedProducts);
+      showNotification("success", `Successfully imported ${validItems.length} items to saved registry!`);
+      setIsBatchOpen(false);
+      setBatchText("");
     } catch (err) {
       showNotification("error", "Network error during batch import.");
     } finally {

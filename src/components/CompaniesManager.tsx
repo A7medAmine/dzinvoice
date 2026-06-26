@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Company } from "../types";
+import { api } from "../api";
 import { Plus, Edit2, Trash2, Building, ShieldAlert, CheckCircle, FileText } from "lucide-react";
 
 export default function CompaniesManager() {
@@ -30,11 +31,8 @@ export default function CompaniesManager() {
   const fetchCompanies = async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/companies");
-      if (res.ok) {
-        const data = await res.json();
-        setCompanies(data);
-      }
+      const data = await api.getCompanies();
+      setCompanies(data);
     } catch (err) {
       showNotification("error", "Failed to load companies");
     } finally {
@@ -82,35 +80,15 @@ export default function CompaniesManager() {
 
     try {
       if (editingCompany) {
-        // Edit existing
-        const res = await fetch(`/api/companies/${editingCompany.id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          showNotification("success", t("success"));
-          setIsFormOpen(false);
-          fetchCompanies();
-        } else {
-          const err = await res.json();
-          showNotification("error", err.error || "Failed to update company");
-        }
+        await api.updateCompany(editingCompany.id, payload);
+        showNotification("success", t("success"));
+        setIsFormOpen(false);
+        fetchCompanies();
       } else {
-        // Add new
-        const res = await fetch("/api/companies", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (res.ok) {
-          showNotification("success", t("success"));
-          setIsFormOpen(false);
-          fetchCompanies();
-        } else {
-          const err = await res.json();
-          showNotification("error", err.error || "Failed to create company");
-        }
+        await api.createCompany(payload);
+        showNotification("success", t("success"));
+        setIsFormOpen(false);
+        fetchCompanies();
       }
     } catch (err) {
       showNotification("error", t("error"));
@@ -119,13 +97,9 @@ export default function CompaniesManager() {
 
   const handleDelete = async (id: number) => {
     try {
-      const res = await fetch(`/api/companies/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        showNotification("success", "Company deleted successfully");
-        fetchCompanies();
-      } else {
-        showNotification("error", "Failed to delete company");
-      }
+      await api.deleteCompany(id);
+      showNotification("success", "Company deleted successfully");
+      fetchCompanies();
     } catch (err) {
       showNotification("error", t("error"));
     }
