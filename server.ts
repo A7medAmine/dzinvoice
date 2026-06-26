@@ -4,7 +4,7 @@ import Database from "better-sqlite3";
 import { createServer as createViteServer } from "vite";
 
 // Initialize SQLite database
-const dbPath = path.join(process.cwd(), "algerian_invoice.db");
+const dbPath = path.join(process.cwd(), "database.db");
 const db = new Database(dbPath);
 
 // Enable WAL mode for better concurrency
@@ -63,21 +63,25 @@ db.exec(`
 `);
 
 // Seed some products if empty
-const productCount = db.prepare("SELECT count(*) as count FROM products").get() as { count: number };
+const productCount = db
+  .prepare("SELECT count(*) as count FROM products")
+  .get() as { count: number };
 if (productCount.count === 0) {
   const insertProduct = db.prepare(`
     INSERT INTO products (description, unit_price)
     VALUES (?, ?)
   `);
-  insertProduct.run("Ordinateur Portable HP ProBook", 125000.00);
-  insertProduct.run("Imprimante Canon Laser Multifonction", 42000.00);
-  insertProduct.run("Routeur Wi-Fi D-Link Dual Band", 8500.00);
-  insertProduct.run("Prestation d'Assistance Technique (Journée)", 35000.00);
-  insertProduct.run("Service d'Installation & Configuration Réseau", 25000.00);
+  insertProduct.run("Ordinateur Portable HP ProBook", 125000.0);
+  insertProduct.run("Imprimante Canon Laser Multifonction", 42000.0);
+  insertProduct.run("Routeur Wi-Fi D-Link Dual Band", 8500.0);
+  insertProduct.run("Prestation d'Assistance Technique (Journée)", 35000.0);
+  insertProduct.run("Service d'Installation & Configuration Réseau", 25000.0);
 }
 
 // Seed some Algerian companies and clients if empty
-const companyCount = db.prepare("SELECT count(*) as count FROM companies").get() as { count: number };
+const companyCount = db
+  .prepare("SELECT count(*) as count FROM companies")
+  .get() as { count: number };
 if (companyCount.count === 0) {
   const insertComp = db.prepare(`
     INSERT INTO companies (name, address, nif, nis, rc, ai, rib)
@@ -103,7 +107,9 @@ if (companyCount.count === 0) {
   );
 }
 
-const clientCount = db.prepare("SELECT count(*) as count FROM clients").get() as { count: number };
+const clientCount = db
+  .prepare("SELECT count(*) as count FROM clients")
+  .get() as { count: number };
 if (clientCount.count === 0) {
   const insertClient = db.prepare(`
     INSERT INTO clients (name, address, nif, rc, rib)
@@ -137,7 +143,9 @@ async function startServer() {
   // Companies CRUD
   app.get("/api/companies", (req, res) => {
     try {
-      const companies = db.prepare("SELECT * FROM companies ORDER BY name ASC").all();
+      const companies = db
+        .prepare("SELECT * FROM companies ORDER BY name ASC")
+        .all();
       res.json(companies);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -150,12 +158,26 @@ async function startServer() {
       return res.status(400).json({ error: "Company name is required" });
     }
     try {
-      const info = db.prepare(`
+      const info = db
+        .prepare(
+          `
         INSERT INTO companies (name, address, nif, nis, rc, ai, rib)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-      `).run(name, address || "", nif || "", nis || "", rc || "", ai || "", rib || "");
-      
-      const newCompany = db.prepare("SELECT * FROM companies WHERE id = ?").get(info.lastInsertRowid);
+      `
+        )
+        .run(
+          name,
+          address || "",
+          nif || "",
+          nis || "",
+          rc || "",
+          ai || "",
+          rib || ""
+        );
+
+      const newCompany = db
+        .prepare("SELECT * FROM companies WHERE id = ?")
+        .get(info.lastInsertRowid);
       res.status(201).json(newCompany);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -169,16 +191,31 @@ async function startServer() {
       return res.status(400).json({ error: "Company name is required" });
     }
     try {
-      const result = db.prepare(`
+      const result = db
+        .prepare(
+          `
         UPDATE companies
         SET name = ?, address = ?, nif = ?, nis = ?, rc = ?, ai = ?, rib = ?
         WHERE id = ?
-      `).run(name, address || "", nif || "", nis || "", rc || "", ai || "", rib || "", id);
+      `
+        )
+        .run(
+          name,
+          address || "",
+          nif || "",
+          nis || "",
+          rc || "",
+          ai || "",
+          rib || "",
+          id
+        );
 
       if (result.changes === 0) {
         return res.status(404).json({ error: "Company not found" });
       }
-      const updatedCompany = db.prepare("SELECT * FROM companies WHERE id = ?").get(id);
+      const updatedCompany = db
+        .prepare("SELECT * FROM companies WHERE id = ?")
+        .get(id);
       res.json(updatedCompany);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -198,11 +235,12 @@ async function startServer() {
     }
   });
 
-
   // Clients CRUD
   app.get("/api/clients", (req, res) => {
     try {
-      const clients = db.prepare("SELECT * FROM clients ORDER BY name ASC").all();
+      const clients = db
+        .prepare("SELECT * FROM clients ORDER BY name ASC")
+        .all();
       res.json(clients);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -215,12 +253,18 @@ async function startServer() {
       return res.status(400).json({ error: "Client name is required" });
     }
     try {
-      const info = db.prepare(`
+      const info = db
+        .prepare(
+          `
         INSERT INTO clients (name, address, nif, rc, rib)
         VALUES (?, ?, ?, ?, ?)
-      `).run(name, address || "", nif || "", rc || "", rib || "");
+      `
+        )
+        .run(name, address || "", nif || "", rc || "", rib || "");
 
-      const newClient = db.prepare("SELECT * FROM clients WHERE id = ?").get(info.lastInsertRowid);
+      const newClient = db
+        .prepare("SELECT * FROM clients WHERE id = ?")
+        .get(info.lastInsertRowid);
       res.status(201).json(newClient);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -234,16 +278,22 @@ async function startServer() {
       return res.status(400).json({ error: "Client name is required" });
     }
     try {
-      const result = db.prepare(`
+      const result = db
+        .prepare(
+          `
         UPDATE clients
         SET name = ?, address = ?, nif = ?, rc = ?, rib = ?
         WHERE id = ?
-      `).run(name, address || "", nif || "", rc || "", rib || "", id);
+      `
+        )
+        .run(name, address || "", nif || "", rc || "", rib || "", id);
 
       if (result.changes === 0) {
         return res.status(404).json({ error: "Client not found" });
       }
-      const updatedClient = db.prepare("SELECT * FROM clients WHERE id = ?").get(id);
+      const updatedClient = db
+        .prepare("SELECT * FROM clients WHERE id = ?")
+        .get(id);
       res.json(updatedClient);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -263,11 +313,12 @@ async function startServer() {
     }
   });
 
-
   // Products / Saved Items CRUD
   app.get("/api/products", (req, res) => {
     try {
-      const products = db.prepare("SELECT * FROM products ORDER BY description ASC").all();
+      const products = db
+        .prepare("SELECT * FROM products ORDER BY description ASC")
+        .all();
       res.json(products);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -277,15 +328,23 @@ async function startServer() {
   app.post("/api/products", (req, res) => {
     const { description, unit_price } = req.body;
     if (!description || unit_price === undefined) {
-      return res.status(400).json({ error: "Description and unit price are required" });
+      return res
+        .status(400)
+        .json({ error: "Description and unit price are required" });
     }
     try {
-      const info = db.prepare(`
+      const info = db
+        .prepare(
+          `
         INSERT INTO products (description, unit_price)
         VALUES (?, ?)
-      `).run(description, Number(unit_price));
+      `
+        )
+        .run(description, Number(unit_price));
 
-      const newProduct = db.prepare("SELECT * FROM products WHERE id = ?").get(info.lastInsertRowid);
+      const newProduct = db
+        .prepare("SELECT * FROM products WHERE id = ?")
+        .get(info.lastInsertRowid);
       res.status(201).json(newProduct);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -311,7 +370,9 @@ async function startServer() {
 
       transaction(items);
 
-      const products = db.prepare("SELECT * FROM products ORDER BY description ASC").all();
+      const products = db
+        .prepare("SELECT * FROM products ORDER BY description ASC")
+        .all();
       res.status(201).json(products);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -322,19 +383,27 @@ async function startServer() {
     const { id } = req.params;
     const { description, unit_price } = req.body;
     if (!description || unit_price === undefined) {
-      return res.status(400).json({ error: "Description and unit price are required" });
+      return res
+        .status(400)
+        .json({ error: "Description and unit price are required" });
     }
     try {
-      const result = db.prepare(`
+      const result = db
+        .prepare(
+          `
         UPDATE products
         SET description = ?, unit_price = ?
         WHERE id = ?
-      `).run(description, Number(unit_price), id);
+      `
+        )
+        .run(description, Number(unit_price), id);
 
       if (result.changes === 0) {
         return res.status(404).json({ error: "Product not found" });
       }
-      const updatedProduct = db.prepare("SELECT * FROM products WHERE id = ?").get(id);
+      const updatedProduct = db
+        .prepare("SELECT * FROM products WHERE id = ?")
+        .get(id);
       res.json(updatedProduct);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -354,11 +423,12 @@ async function startServer() {
     }
   });
 
-
   // Invoices CRUD
   app.get("/api/invoices", (req, res) => {
     try {
-      const invoices = db.prepare(`
+      const invoices = db
+        .prepare(
+          `
         SELECT 
           i.*, 
           c.name as company_name,
@@ -367,12 +437,16 @@ async function startServer() {
         LEFT JOIN companies c ON i.company_id = c.id
         LEFT JOIN clients cl ON i.client_id = cl.id
         ORDER BY i.id DESC
-      `).all();
-      res.json(invoices.map((inv: any) => ({
-        ...inv,
-        items: JSON.parse(inv.items_json),
-        timbre_enabled: !!inv.timbre_enabled
-      })));
+      `
+        )
+        .all();
+      res.json(
+        invoices.map((inv: any) => ({
+          ...inv,
+          items: JSON.parse(inv.items_json),
+          timbre_enabled: !!inv.timbre_enabled,
+        }))
+      );
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
@@ -391,35 +465,43 @@ async function startServer() {
       timbre_enabled,
       timbre_amount,
       total_final,
-      invoice_lang
+      invoice_lang,
     } = req.body;
 
     if (!invoice_number || !date || !items) {
-      return res.status(400).json({ error: "Invoice number, date, and items are required" });
+      return res
+        .status(400)
+        .json({ error: "Invoice number, date, and items are required" });
     }
 
     try {
-      const info = db.prepare(`
+      const info = db
+        .prepare(
+          `
         INSERT INTO invoices (
           company_id, client_id, invoice_number, date, items_json, 
           total_ht, total_tva, total_ttc, timbre_enabled, timbre_amount, total_final, invoice_lang
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
-        company_id || null,
-        client_id || null,
-        invoice_number,
-        date,
-        JSON.stringify(items),
-        total_ht,
-        total_tva,
-        total_ttc,
-        timbre_enabled ? 1 : 0,
-        timbre_amount || 0,
-        total_final,
-        invoice_lang || "fr"
-      );
+      `
+        )
+        .run(
+          company_id || null,
+          client_id || null,
+          invoice_number,
+          date,
+          JSON.stringify(items),
+          total_ht,
+          total_tva,
+          total_ttc,
+          timbre_enabled ? 1 : 0,
+          timbre_amount || 0,
+          total_final,
+          invoice_lang || "fr"
+        );
 
-      const newInvoice = db.prepare("SELECT * FROM invoices WHERE id = ?").get(info.lastInsertRowid) as any;
+      const newInvoice = db
+        .prepare("SELECT * FROM invoices WHERE id = ?")
+        .get(info.lastInsertRowid) as any;
       newInvoice.items = JSON.parse(newInvoice.items_json);
       newInvoice.timbre_enabled = !!newInvoice.timbre_enabled;
       res.status(201).json(newInvoice);
@@ -442,40 +524,48 @@ async function startServer() {
       timbre_enabled,
       timbre_amount,
       total_final,
-      invoice_lang
+      invoice_lang,
     } = req.body;
 
     if (!invoice_number || !date || !items) {
-      return res.status(400).json({ error: "Invoice number, date, and items are required" });
+      return res
+        .status(400)
+        .json({ error: "Invoice number, date, and items are required" });
     }
 
     try {
-      const result = db.prepare(`
+      const result = db
+        .prepare(
+          `
         UPDATE invoices
         SET company_id = ?, client_id = ?, invoice_number = ?, date = ?, items_json = ?,
             total_ht = ?, total_tva = ?, total_ttc = ?, timbre_enabled = ?, timbre_amount = ?, total_final = ?, invoice_lang = ?
         WHERE id = ?
-      `).run(
-        company_id || null,
-        client_id || null,
-        invoice_number,
-        date,
-        JSON.stringify(items),
-        total_ht,
-        total_tva,
-        total_ttc,
-        timbre_enabled ? 1 : 0,
-        timbre_amount || 0,
-        total_final,
-        invoice_lang || "fr",
-        id
-      );
+      `
+        )
+        .run(
+          company_id || null,
+          client_id || null,
+          invoice_number,
+          date,
+          JSON.stringify(items),
+          total_ht,
+          total_tva,
+          total_ttc,
+          timbre_enabled ? 1 : 0,
+          timbre_amount || 0,
+          total_final,
+          invoice_lang || "fr",
+          id
+        );
 
       if (result.changes === 0) {
         return res.status(404).json({ error: "Invoice not found" });
       }
 
-      const updatedInvoice = db.prepare("SELECT * FROM invoices WHERE id = ?").get(id) as any;
+      const updatedInvoice = db
+        .prepare("SELECT * FROM invoices WHERE id = ?")
+        .get(id) as any;
       updatedInvoice.items = JSON.parse(updatedInvoice.items_json);
       updatedInvoice.timbre_enabled = !!updatedInvoice.timbre_enabled;
       res.json(updatedInvoice);
@@ -497,7 +587,6 @@ async function startServer() {
     }
   });
 
-
   // Vite setup for development, Static assets for production
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
@@ -514,7 +603,9 @@ async function startServer() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`[Algerian Invoice Backend] Server running at http://localhost:${PORT}`);
+    console.log(
+      `[Algerian Invoice Backend] Server running at http://localhost:${PORT}`
+    );
   });
 }
 
