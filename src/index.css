@@ -1,0 +1,121 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-cairo: "Cairo", sans-serif;
+}
+
+/* Base style resets */
+body {
+  font-family: var(--font-sans);
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+/* Apply Cairo font globally for RTL documents */
+html[dir="rtl"] body {
+  font-family: var(--font-cairo), sans-serif;
+}
+
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* On-screen A4 Preview container helper */
+.invoice-preview-container {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  background-color: white;
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  padding: 20mm;
+  margin: 0 auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* PRINT CSS SPECIFICATION */
+@media print {
+  /* Let html, body grow naturally over multiple pages with proper overflow visible */
+  html, body {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100% !important;
+    background: white !important;
+    color: black !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Reset print page configuration with standard 15mm physical margins on all pages */
+  @page {
+    size: A4;
+    margin: 15mm 15mm 15mm 15mm !important;
+  }
+
+  /* Position and flow of the printable document */
+  #printable-invoice-document {
+    visibility: visible !important;
+    position: relative !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: white !important;
+    color: black !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Prevent awkward page-breaks inside crucial logical sections */
+  #printable-invoice-document tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  #printable-invoice-document thead {
+    display: table-header-group !important; /* repeats table header on subsequent pages if split */
+  }
+
+  /* Keep issuer / client blocks, RIB, financial calculations, signatures, and QR codes together */
+  #printable-invoice-document .grid,
+  #printable-invoice-document .border,
+  #printable-invoice-document .p-3\.5,
+  #printable-invoice-document .p-2\.5,
+  #printable-invoice-document .flex {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}

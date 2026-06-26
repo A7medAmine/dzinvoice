@@ -1,0 +1,6 @@
+{
+  "name": "Algerian Invoicing System",
+  "description": "An Algerian invoicing system featuring multi-language layouts, multi-company profile management, dynamic TVA/VAT and Stamp Duty calculations, and client registries, designed for local environments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
