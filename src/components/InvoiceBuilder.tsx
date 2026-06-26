@@ -5,8 +5,7 @@ import { api } from "../api";
 import { Plus, Trash2, Printer, Save, FileText, CheckCircle, ShieldAlert, Languages, Info, FileSpreadsheet, X, Download, Upload } from "lucide-react";
 import { amountToLetters } from "../utils/numberToLetters";
 import QRCode from "qrcode";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
+import { generateAndDownloadPdf } from "../pdf/generatePdf";
 
 export default function InvoiceBuilder() {
   const { t, i18n } = useTranslation();
@@ -282,65 +281,76 @@ export default function InvoiceBuilder() {
     window.print();
   };
 
-  // Helper to trigger direct PDF export via html2canvas + jsPDF
+  // Helper to trigger PDF export via pdfmake
   const handleDownloadPdf = async () => {
     if (!selectedCompanyId) {
       showNotification("error", "Please ensure an issuing company is fully configured before downloading the PDF.");
       return;
     }
 
+    const activeCompany = companies.find((c) => c.id === selectedCompanyId) || null;
+    const activeClient = clients.find((c) => c.id === selectedClientId) || null;
+
+    const invoiceTotals = calculateTotals();
+
+    const labels: Record<string, string> = {
+      docTitle: t("docTitle"),
+      num: t("invoiceNumber"),
+      date: t("invoiceDate"),
+      from: t("issuer"),
+      to: t("recipient"),
+      nif: t("nif"),
+      nis: t("nis"),
+      rc: t("rc"),
+      ai: t("ai"),
+      desc: t("description"),
+      qty: t("quantity"),
+      up: t("unitPrice"),
+      totalHt: t("totalHt"),
+      totalTva: t("totalTva"),
+      totalTtc: t("totalTtc"),
+      timbre: t("timbre"),
+      final: t("totalFinal"),
+      dzd: t("dzd") || "DA",
+      rib: t("rib"),
+      signatureClient: t("signatureClient"),
+      signatureIssuer: t("signatureIssuer"),
+    };
+
     setIsDownloadingPdf(true);
-    showNotification("success", "Generating high-fidelity PDF, please wait...");
-
-    const element = document.getElementById("printable-invoice-document");
-    if (!element) {
-      showNotification("error", "Could not locate printable invoice container.");
-      setIsDownloadingPdf(false);
-      return;
-    }
-
-    const originalClassName = element.className;
 
     try {
-      element.className = originalClassName.replace("shadow-2xl", "").trim();
+      const amountText = amountToLetters(invoiceTotals.totalFinal, invoiceLang as "fr" | "ar" | "en");
+      const qrText = [
+        `Emetteur: ${activeCompany?.name || ""}`,
+        activeClient ? `Client: ${activeClient.name}` : "",
+        `Date: ${invoiceDate}`,
+        `Facture: ${invoiceNumber}`,
+        `Montant: ${invoiceTotals.totalFinal.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} DA`
+      ].filter(Boolean).join("\n");
 
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        scrollY: -window.scrollY,
-        backgroundColor: "#ffffff",
+      await generateAndDownloadPdf({
+        invoiceNumber,
+        invoiceDate,
+        invoiceLang: invoiceLang as "fr" | "ar" | "en",
+        company: activeCompany,
+        client: activeClient,
+        items,
+        totals: invoiceTotals,
+        globalTvaRate,
+        timbreEnabled,
+        amountInLetters: amountText,
+        qrText,
+        hideQrCode,
+        hideClientSignature,
+        hideIssuerSignature,
+        labels,
       });
-
-      const imgData = canvas.toDataURL("image/jpeg", 0.95);
-      const pdf = new jsPDF("p", "mm", "a4");
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-
-      const canvasAspect = canvas.width / canvas.height;
-      const pdfAspect = pdfWidth / pdfHeight;
-
-      let imgWidth: number, imgHeight: number;
-      if (canvasAspect > pdfAspect) {
-        imgWidth = pdfWidth;
-        imgHeight = pdfWidth / canvasAspect;
-      } else {
-        imgHeight = pdfHeight;
-        imgWidth = pdfHeight * canvasAspect;
-      }
-
-      const xOffset = (pdfWidth - imgWidth) / 2;
-      const yOffset = (pdfHeight - imgHeight) / 2;
-
-      pdf.addImage(imgData, "JPEG", xOffset, yOffset, imgWidth, imgHeight);
-      pdf.save(`Facture-${invoiceNumber || "draft"}-${invoiceDate || "date"}.pdf`);
-
       showNotification("success", "PDF downloaded successfully!");
     } catch (err) {
       console.error("PDF generation error:", err);
       showNotification("error", "Failed to generate PDF. You can still use the standard Print button to save as PDF.");
     } finally {
-      element.className = originalClassName;
       setIsDownloadingPdf(false);
     }
   };
