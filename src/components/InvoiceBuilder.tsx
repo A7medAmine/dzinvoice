@@ -5,6 +5,7 @@ import { api } from "../api";
 import { Plus, Trash2, Printer, Save, FileText, CheckCircle, ShieldAlert, Languages, Info, FileSpreadsheet, X, Download, Upload } from "lucide-react";
 import { amountToLetters } from "../utils/numberToLetters";
 import QRCode from "qrcode";
+import html2pdf from "html2pdf.js";
 
 export default function InvoiceBuilder() {
   const { t, i18n } = useTranslation();
