@@ -38,7 +38,9 @@ impl Database {
                 address TEXT,
                 nif TEXT,
                 rc TEXT,
-                rib TEXT
+                rib TEXT,
+                cf TEXT,
+                ai TEXT
             );
 
             CREATE TABLE IF NOT EXISTS invoices (
@@ -66,6 +68,10 @@ impl Database {
             );
             ",
         )?;
+
+        // Migration: add cf and ai columns to clients if missing
+        let _ = conn.execute("ALTER TABLE clients ADD COLUMN cf TEXT", []);
+        let _ = conn.execute("ALTER TABLE clients ADD COLUMN ai TEXT", []);
 
         // Seed products if empty
         let count: i64 = conn.query_row(
@@ -122,7 +128,7 @@ impl Database {
         )?;
         if count == 0 {
             let mut stmt = conn.prepare(
-                "INSERT INTO clients (name, address, nif, rc, rib) VALUES (?, ?, ?, ?, ?)",
+                "INSERT INTO clients (name, address, nif, rc, rib, cf, ai) VALUES (?, ?, ?, ?, ?, ?, ?)",
             )?;
             stmt.execute(params![
                 "Spa El-Bahi Import-Export",
@@ -130,6 +136,8 @@ impl Database {
                 "000416092019876",
                 "16/00-7654321B12",
                 "CPA Bank - 004 00115 2233445566 88",
+                "",
+                "",
             ])?;
             stmt.execute(params![
                 "Etablissement Ben Omar & Frères",
@@ -137,6 +145,8 @@ impl Database {
                 "099825010045123",
                 "25/00-0012345A16",
                 "Gulf Bank Algeria - 022 00112 3344556677 11",
+                "",
+                "",
             ])?;
         }
 
@@ -250,6 +260,8 @@ impl Database {
                 nif: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
                 rc: row.get::<_, Option<String>>(4)?.unwrap_or_default(),
                 rib: row.get::<_, Option<String>>(5)?.unwrap_or_default(),
+                cf: row.get::<_, Option<String>>(6)?.unwrap_or_default(),
+                ai: row.get::<_, Option<String>>(7)?.unwrap_or_default(),
             })
         })?;
         rows.collect()
@@ -258,13 +270,15 @@ impl Database {
     pub fn create_client(&self, data: ClientInput) -> SqlResult<Client> {
         let conn = self.conn.lock().unwrap();
         conn.execute(
-            "INSERT INTO clients (name, address, nif, rc, rib) VALUES (?1, ?2, ?3, ?4, ?5)",
+            "INSERT INTO clients (name, address, nif, rc, rib, cf, ai) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             params![
                 data.name,
                 data.address.unwrap_or_default(),
                 data.nif.unwrap_or_default(),
                 data.rc.unwrap_or_default(),
                 data.rib.unwrap_or_default(),
+                data.cf.unwrap_or_default(),
+                data.ai.unwrap_or_default(),
             ],
         )?;
         let id = conn.last_insert_rowid();
@@ -276,6 +290,8 @@ impl Database {
                 nif: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
                 rc: row.get::<_, Option<String>>(4)?.unwrap_or_default(),
                 rib: row.get::<_, Option<String>>(5)?.unwrap_or_default(),
+                cf: row.get::<_, Option<String>>(6)?.unwrap_or_default(),
+                ai: row.get::<_, Option<String>>(7)?.unwrap_or_default(),
             })
         })?)
     }
@@ -283,13 +299,15 @@ impl Database {
     pub fn update_client(&self, id: i64, data: ClientInput) -> SqlResult<Client> {
         let conn = self.conn.lock().unwrap();
         let changes = conn.execute(
-            "UPDATE clients SET name = ?1, address = ?2, nif = ?3, rc = ?4, rib = ?5 WHERE id = ?6",
+            "UPDATE clients SET name = ?1, address = ?2, nif = ?3, rc = ?4, rib = ?5, cf = ?6, ai = ?7 WHERE id = ?8",
             params![
                 data.name,
                 data.address.unwrap_or_default(),
                 data.nif.unwrap_or_default(),
                 data.rc.unwrap_or_default(),
                 data.rib.unwrap_or_default(),
+                data.cf.unwrap_or_default(),
+                data.ai.unwrap_or_default(),
                 id,
             ],
         )?;
@@ -304,6 +322,8 @@ impl Database {
                 nif: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
                 rc: row.get::<_, Option<String>>(4)?.unwrap_or_default(),
                 rib: row.get::<_, Option<String>>(5)?.unwrap_or_default(),
+                cf: row.get::<_, Option<String>>(6)?.unwrap_or_default(),
+                ai: row.get::<_, Option<String>>(7)?.unwrap_or_default(),
             })
         })?)
     }

@@ -29,7 +29,9 @@ db.exec(`
     address TEXT,
     nif TEXT,
     rc TEXT,
-    rib TEXT
+    rib TEXT,
+    cf TEXT,
+    ai TEXT
   );
 
   CREATE TABLE IF NOT EXISTS invoices (
@@ -61,6 +63,10 @@ db.exec(`
   SET rib = '' 
   WHERE rib = 'BNA Bank - 001 00210 1122334455 66';
 `);
+
+// Migration: add cf and ai columns to clients if missing
+try { db.exec("ALTER TABLE clients ADD COLUMN cf TEXT"); } catch {}
+try { db.exec("ALTER TABLE clients ADD COLUMN ai TEXT"); } catch {}
 
 // Seed some products if empty
 const productCount = db
@@ -112,22 +118,26 @@ const clientCount = db
   .get() as { count: number };
 if (clientCount.count === 0) {
   const insertClient = db.prepare(`
-    INSERT INTO clients (name, address, nif, rc, rib)
-    VALUES (?, ?, ?, ?, ?)
+    INSERT INTO clients (name, address, nif, rc, rib, cf, ai)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
   insertClient.run(
     "Spa El-Bahi Import-Export",
     "Zone Industrielle d'Oued Smar, Alger",
     "000416092019876",
     "16/00-7654321B12",
-    "CPA Bank - 004 00115 2233445566 88"
+    "CPA Bank - 004 00115 2233445566 88",
+    "",
+    ""
   );
   insertClient.run(
     "Etablissement Ben Omar & Frères",
     "Boulevard Larbi Ben M'hidi, Constantine",
     "099825010045123",
     "25/00-0012345A16",
-    "Gulf Bank Algeria - 022 00112 3344556677 11"
+    "Gulf Bank Algeria - 022 00112 3344556677 11",
+    "",
+    ""
   );
 }
 
@@ -248,7 +258,7 @@ async function startServer() {
   });
 
   app.post("/api/clients", (req, res) => {
-    const { name, address, nif, rc, rib } = req.body;
+    const { name, address, nif, rc, rib, cf, ai } = req.body;
     if (!name) {
       return res.status(400).json({ error: "Client name is required" });
     }
@@ -256,11 +266,11 @@ async function startServer() {
       const info = db
         .prepare(
           `
-        INSERT INTO clients (name, address, nif, rc, rib)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO clients (name, address, nif, rc, rib, cf, ai)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
       `
         )
-        .run(name, address || "", nif || "", rc || "", rib || "");
+        .run(name, address || "", nif || "", rc || "", rib || "", cf || "", ai || "");
 
       const newClient = db
         .prepare("SELECT * FROM clients WHERE id = ?")
@@ -273,7 +283,7 @@ async function startServer() {
 
   app.put("/api/clients/:id", (req, res) => {
     const { id } = req.params;
-    const { name, address, nif, rc, rib } = req.body;
+    const { name, address, nif, rc, rib, cf, ai } = req.body;
     if (!name) {
       return res.status(400).json({ error: "Client name is required" });
     }
@@ -282,11 +292,11 @@ async function startServer() {
         .prepare(
           `
         UPDATE clients
-        SET name = ?, address = ?, nif = ?, rc = ?, rib = ?
+        SET name = ?, address = ?, nif = ?, rc = ?, rib = ?, cf = ?, ai = ?
         WHERE id = ?
       `
         )
-        .run(name, address || "", nif || "", rc || "", rib || "", id);
+        .run(name, address || "", nif || "", rc || "", rib || "", cf || "", ai || "", id);
 
       if (result.changes === 0) {
         return res.status(404).json({ error: "Client not found" });

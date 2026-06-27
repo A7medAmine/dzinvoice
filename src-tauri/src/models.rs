@@ -31,6 +31,8 @@ pub struct Client {
     pub nif: String,
     pub rc: String,
     pub rib: String,
+    pub cf: String,
+    pub ai: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -40,6 +42,8 @@ pub struct ClientInput {
     pub nif: Option<String>,
     pub rc: Option<String>,
     pub rib: Option<String>,
+    pub cf: Option<String>,
+    pub ai: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]

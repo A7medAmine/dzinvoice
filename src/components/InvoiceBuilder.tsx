@@ -49,6 +49,7 @@ export default function InvoiceBuilder() {
   const [hideDateValue, setHideDateValue] = useState<boolean>(false);
   const [hideQrCode, setHideQrCode] = useState<boolean>(false);
   const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
+  const [paymentMethod, setPaymentMethod] = useState<"cash" | "credit" | "cheque" | "debt">("cash");
 
   // PDF downloading state
   const [isDownloadingPdf, setIsDownloadingPdf] = useState<boolean>(false);
@@ -303,6 +304,7 @@ export default function InvoiceBuilder() {
       nis: t("nis"),
       rc: t("rc"),
       ai: t("ai"),
+      cf: t("cf"),
       desc: t("description"),
       qty: t("quantity"),
       up: t("unitPrice"),
@@ -315,6 +317,11 @@ export default function InvoiceBuilder() {
       rib: t("rib"),
       signatureClient: t("signatureClient"),
       signatureIssuer: t("signatureIssuer"),
+      paymentMethod: invoiceLang === "fr" ? "Mode de paiement :" : invoiceLang === "en" ? "Payment method:" : "طريقة الدفع:",
+      cash: invoiceLang === "fr" ? "Espèces" : invoiceLang === "en" ? "Cash" : "نقداً",
+      credit: invoiceLang === "fr" ? "Crédit" : invoiceLang === "en" ? "Credit" : "ائتمان",
+      cheque: invoiceLang === "fr" ? "Chèque" : invoiceLang === "en" ? "Cheque" : "شيك",
+      debt: invoiceLang === "fr" ? "Dette" : invoiceLang === "en" ? "Debt" : "دين",
     };
 
     setIsDownloadingPdf(true);
@@ -345,6 +352,7 @@ export default function InvoiceBuilder() {
         hideClientSignature,
         hideIssuerSignature,
         labels,
+        paymentMethod,
       });
       showNotification("success", "PDF downloaded successfully!");
     } catch (err) {
@@ -591,11 +599,17 @@ export default function InvoiceBuilder() {
       nis: "NIS :",
       rc: "RC :",
       ai: "AI :",
+      cf: "CF :",
       rib: "RIB / Banques :",
       dzd: "DA",
       empty: "Aucun",
       signatureClient: "Signature & Cachet Client",
-      signatureIssuer: "Signature & Cachet Émetteur"
+      signatureIssuer: "Signature & Cachet Émetteur",
+      paymentMethod: "Mode de paiement :",
+      cash: "Espèces",
+      credit: "Crédit",
+      cheque: "Chèque",
+      debt: "Dette"
     },
     en: {
       docTitle: "INVOICE",
@@ -616,11 +630,17 @@ export default function InvoiceBuilder() {
       nis: "NIS:",
       rc: "RC:",
       ai: "AI:",
+      cf: "CF:",
       rib: "RIB / Bank Details:",
       dzd: "DZD",
       empty: "None",
       signatureClient: "Client Signature & Stamp",
-      signatureIssuer: "Issuer Signature & Stamp"
+      signatureIssuer: "Issuer Signature & Stamp",
+      paymentMethod: "Payment method:",
+      cash: "Cash",
+      credit: "Credit",
+      cheque: "Cheque",
+      debt: "Debt"
     },
     ar: {
       docTitle: "فاتورة",
@@ -641,11 +661,17 @@ export default function InvoiceBuilder() {
       nis: "الرقم الإحصائي (NIS):",
       rc: "السجل التجاري (RC):",
       ai: "رقم المادة (AI):",
+      cf: "ملف المساهمة (CF):",
       rib: "رقم الحساب الجاري (RIB):",
       dzd: "دج",
       empty: "لا يوجد",
       signatureClient: "توقيع وخاتم الزبون",
-      signatureIssuer: "توقيع وخاتم المصدر"
+      signatureIssuer: "توقيع وخاتم المصدر",
+      paymentMethod: "طريقة الدفع:",
+      cash: "نقداً",
+      credit: "ائتمان",
+      cheque: "شيك",
+      debt: "دين"
     }
   };
 
@@ -942,6 +968,20 @@ export default function InvoiceBuilder() {
               </div>
             </div>
 
+            <div className="space-y-1 border-t border-slate-100 pt-2">
+              <label className="text-xs font-semibold text-slate-700 block">{labels.paymentMethod}</label>
+              <select
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value as "cash" | "credit" | "cheque" | "debt")}
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+              >
+                <option value="cash">{labels.cash}</option>
+                <option value="credit">{labels.credit}</option>
+                <option value="cheque">{labels.cheque}</option>
+                <option value="debt">{labels.debt}</option>
+              </select>
+            </div>
+
             <div className="border-t border-slate-100 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button
                 type="button"
@@ -961,7 +1001,7 @@ export default function InvoiceBuilder() {
                 {t("printPdf")}
               </button>
 
-              <button
+              {/* <button
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={isDownloadingPdf}
@@ -973,7 +1013,7 @@ export default function InvoiceBuilder() {
                   <Download size={14} />
                 )}
                 {isDownloadingPdf ? "Exporting..." : "Download PDF"}
-              </button>
+              </button> */}
             </div>
           </div>
 
@@ -1092,6 +1132,12 @@ export default function InvoiceBuilder() {
                         {activeClient.rc && (
                           <p><strong>{labels.rc}</strong> {activeClient.rc}</p>
                         )}
+                        {activeClient.cf && (
+                          <p><strong>{labels.cf}</strong> {activeClient.cf}</p>
+                        )}
+                        {activeClient.ai && (
+                          <p><strong>{labels.ai}</strong> {activeClient.ai}</p>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1189,6 +1235,12 @@ export default function InvoiceBuilder() {
                   <p className="text-[11px] font-semibold text-slate-800 italic">
                     {amountToLetters(totals.totalFinal, invoiceLang)}
                   </p>
+                </div>
+
+                {/* Payment method */}
+                <div className={`col-span-12 mt-1 text-xs ${isRtl ? "text-right" : "text-left"}`}>
+                  <span className="font-semibold text-slate-700">{labels.paymentMethod} </span>
+                  <span className="text-slate-800">{labels[paymentMethod]}</span>
                 </div>
               </div>
 

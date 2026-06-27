@@ -17,6 +17,8 @@ export default function ClientsManager() {
   const [nif, setNif] = useState("");
   const [rc, setRc] = useState("");
   const [rib, setRib] = useState("");
+  const [cf, setCf] = useState("");
+  const [ai, setAi] = useState("");
 
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
 
@@ -50,6 +52,8 @@ export default function ClientsManager() {
     setNif("");
     setRc("");
     setRib("");
+    setCf("");
+    setAi("");
     setIsFormOpen(true);
   };
 
@@ -60,6 +64,8 @@ export default function ClientsManager() {
     setNif(cli.nif);
     setRc(cli.rc);
     setRib(cli.rib);
+    setCf(cli.cf);
+    setAi(cli.ai);
     setIsFormOpen(true);
   };
 
@@ -70,7 +76,7 @@ export default function ClientsManager() {
       return;
     }
 
-    const payload = { name, address, nif, rc, rib };
+    const payload = { name, address, nif, rc, rib, cf, ai };
 
     try {
       if (editingClient) {
@@ -210,6 +216,32 @@ export default function ClientsManager() {
                   className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
                 />
               </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                  CF
+                </label>
+                <input
+                  type="text"
+                  value={cf}
+                  onChange={(e) => setCf(e.target.value)}
+                  placeholder="N° CF"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                  N° AI
+                </label>
+                <input
+                  type="text"
+                  value={ai}
+                  onChange={(e) => setAi(e.target.value)}
+                  placeholder="N° Article d'Imposition"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                />
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
@@ -317,6 +349,14 @@ export default function ClientsManager() {
                   <div>
                     <span className="block text-slate-400 font-medium">{t("rc")}</span>
                     <span className="font-mono text-slate-700 font-medium">{cli.rc || "N/A"}</span>
+                  </div>
+                  <div>
+                    <span className="block text-slate-400 font-medium">CF</span>
+                    <span className="font-mono text-slate-700 font-medium">{cli.cf || "N/A"}</span>
+                  </div>
+                  <div>
+                    <span className="block text-slate-400 font-medium">N° AI</span>
+                    <span className="font-mono text-slate-700 font-medium">{cli.ai || "N/A"}</span>
                   </div>
                 </div>
               </div>

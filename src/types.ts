@@ -16,6 +16,8 @@ export interface Client {
   nif: string;
   rc: string;
   rib: string;
+  cf: string;
+  ai: string;
 }
 
 export interface Product {

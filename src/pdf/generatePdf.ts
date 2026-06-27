@@ -2,8 +2,8 @@ import pdfMake from "pdfmake/build/pdfmake";
 import pdfFonts from "pdfmake/build/vfs_fonts";
 import type { Company, Client, InvoiceItem } from "../types";
 
-pdfMake.vfs = pdfFonts;
-pdfMake.fonts = {
+(pdfMake as any).vfs = pdfFonts;
+(pdfMake as any).fonts = {
   Roboto: {
     normal: "Roboto-Regular.ttf",
     bold: "Roboto-Medium.ttf",
@@ -13,9 +13,9 @@ pdfMake.fonts = {
 };
 
 const CAIRO_REGULAR_URL =
-  "https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2";
+  "https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hOA-W1Q.ttf";
 const CAIRO_BOLD_URL =
-  "https://fonts.gstatic.com/s/cairo/v31/SLXVc1nY6HkvangtZmpQdkhzfH5lkSscQyyS4J0.woff2";
+  "https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hAc5W1Q.ttf";
 
 let cairoLoaded = false;
 
@@ -29,22 +29,24 @@ async function fetchAsBase64(url: string): Promise<string> {
   });
 }
 
-async function ensureCairoFont(): Promise<void> {
-  if (cairoLoaded) return;
+async function ensureCairoFont(): Promise<boolean> {
+  if (cairoLoaded) return true;
   try {
     const [regular, bold] = await Promise.all([
       fetchAsBase64(CAIRO_REGULAR_URL),
       fetchAsBase64(CAIRO_BOLD_URL),
     ]);
-    pdfMake.vfs["Cairo-Regular.woff2"] = regular;
-    pdfMake.vfs["Cairo-Bold.woff2"] = bold;
-    pdfMake.fonts["Cairo"] = {
-      normal: "Cairo-Regular.woff2",
-      bold: "Cairo-Bold.woff2",
+    (pdfMake as any).vfs["Cairo-Regular.ttf"] = regular;
+    (pdfMake as any).vfs["Cairo-Bold.ttf"] = bold;
+    (pdfMake as any).fonts["Cairo"] = {
+      normal: "Cairo-Regular.ttf",
+      bold: "Cairo-Bold.ttf",
     };
     cairoLoaded = true;
-  } catch {
-    console.warn("Failed to load Cairo font, falling back to Roboto");
+    return true;
+  } catch (e) {
+    console.warn("Failed to load Cairo font, falling back to Roboto", e);
+    return false;
   }
 }
 
@@ -70,11 +72,11 @@ export interface InvoicePdfData {
   hideClientSignature?: boolean;
   hideIssuerSignature?: boolean;
   labels: Record<string, string>;
+  paymentMethod: "cash" | "credit" | "cheque" | "debt";
 }
 
-function buildDocDefinition(data: InvoicePdfData): any {
+function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
   const isRtl = data.invoiceLang === "ar";
-  const font = isRtl ? "Cairo" : "Roboto";
 
   const header: any[] = [];
   const content: any[] = [];
@@ -111,7 +113,6 @@ function buildDocDefinition(data: InvoicePdfData): any {
         }
   );
 
-  // Horizontal line
   header.push({ canvas: [{ type: "line", x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 2 }], margin: [0, 0, 0, 6] });
   content.push(...header);
 
@@ -138,6 +139,8 @@ function buildDocDefinition(data: InvoicePdfData): any {
             data.client.address ? { text: data.client.address, fontSize: 8, color: "#64748b", margin: [0, 2, 0, 4] } : null,
             data.client.nif ? { text: `${data.labels.nif} ${data.client.nif}`, fontSize: 8, color: "#475569" } : null,
             data.client.rc ? { text: `${data.labels.rc} ${data.client.rc}`, fontSize: 8, color: "#475569" } : null,
+            data.client.cf ? { text: `${data.labels.cf || "CF:"} ${data.client.cf}`, fontSize: 8, color: "#475569" } : null,
+            data.client.ai ? { text: `${data.labels.ai || "AI:"} ${data.client.ai}`, fontSize: 8, color: "#475569" } : null,
           ].filter(Boolean),
           alignment: align as any,
         }
@@ -236,7 +239,22 @@ function buildDocDefinition(data: InvoicePdfData): any {
     fontSize: 9,
     italics: true,
     color: "#475569",
-    margin: [0, 6, 0, 8],
+    margin: [0, 6, 0, 4],
+    alignment: isRtl ? "right" : "left",
+  });
+
+  // --- Payment Method ---
+  const paymentLabels: Record<string, string> = {
+    cash: data.labels.cash || "Cash",
+    credit: data.labels.credit || "Credit",
+    cheque: data.labels.cheque || "Cheque",
+    debt: data.labels.debt || "Debt",
+  };
+  content.push({
+    text: `${data.labels.paymentMethod || "Payment method:"} ${paymentLabels[data.paymentMethod] || data.paymentMethod}`,
+    fontSize: 8,
+    color: "#475569",
+    margin: [0, 0, 0, 8],
     alignment: isRtl ? "right" : "left",
   });
 
@@ -269,7 +287,7 @@ function buildDocDefinition(data: InvoicePdfData): any {
   return {
     pageSize: "A4",
     pageMargins: [30, 30, 30, 30],
-    defaultStyle: { font, fontSize: 9 },
+    defaultStyle: { font: resolvedFont, fontSize: 9 },
     content,
     styles: {
       tableHeader: {
@@ -282,13 +300,11 @@ function buildDocDefinition(data: InvoicePdfData): any {
 }
 
 export async function generateAndDownloadPdf(data: InvoicePdfData): Promise<void> {
-  await ensureCairoFont();
-  const docDef = buildDocDefinition(data);
-  const fontName = data.invoiceLang === "ar" ? "Cairo" : "Roboto";
+  const cairoAvailable = await ensureCairoFont();
+  const fontName = data.invoiceLang === "ar" && cairoAvailable ? "Cairo" : "Roboto";
+  const docDef = buildDocDefinition(data, fontName);
 
-  docDef.defaultStyle.font = docDef.defaultStyle.font || fontName;
-
-  pdfMake.createPdf(docDef).download(
+  await (pdfMake as any).createPdf(docDef).download(
     `Facture-${data.invoiceNumber || "draft"}-${data.invoiceDate || "date"}.pdf`
   );
 }

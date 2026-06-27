@@ -17,6 +17,8 @@ interface ClientInput {
   nif?: string;
   rc?: string;
   rib?: string;
+  cf?: string;
+  ai?: string;
 }
 
 interface ProductInput {
