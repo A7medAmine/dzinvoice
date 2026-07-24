@@ -117,7 +117,7 @@ export default function ClientsManager() {
           <button
             id="add-client-btn"
             onClick={handleOpenAdd}
-            className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition-colors cursor-pointer"
           >
             <Plus size={16} />
             {t("addClient")}
@@ -160,7 +160,7 @@ export default function ClientsManager() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t("clientNamePlaceholder")}
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 />
               </div>
 
@@ -173,7 +173,7 @@ export default function ClientsManager() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="e.g., Cité des 1200 Logements, Bab Ezzouar, Alger"
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 />
               </div>
 
@@ -187,7 +187,7 @@ export default function ClientsManager() {
                   onChange={(e) => setNif(e.target.value)}
                   placeholder="e.g., 000416092019876"
                   maxLength={20}
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 />
               </div>
 
@@ -200,7 +200,7 @@ export default function ClientsManager() {
                   value={rc}
                   onChange={(e) => setRc(e.target.value)}
                   placeholder="e.g., 16/00-7654321B12"
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 />
               </div>
 
@@ -213,7 +213,7 @@ export default function ClientsManager() {
                   value={rib}
                   onChange={(e) => setRib(e.target.value)}
                   placeholder="Bank & RIB (20-digit bank account details)"
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 />
               </div>
 
@@ -226,7 +226,7 @@ export default function ClientsManager() {
                   value={cf}
                   onChange={(e) => setCf(e.target.value)}
                   placeholder="N° CF"
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 />
               </div>
 
@@ -239,7 +239,7 @@ export default function ClientsManager() {
                   value={ai}
                   onChange={(e) => setAi(e.target.value)}
                   placeholder="N° Article d'Imposition"
-                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                  className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 />
               </div>
             </div>
@@ -254,7 +254,7 @@ export default function ClientsManager() {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm cursor-pointer"
+                className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg text-sm font-medium shadow-sm cursor-pointer"
               >
                 {t("save")}
               </button>
@@ -316,7 +316,7 @@ export default function ClientsManager() {
               <div>
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                    <div className="p-2 bg-primary-light text-primary rounded-lg">
                       <User size={20} />
                     </div>
                     <h3 className="font-semibold text-slate-900 text-base">{cli.name}</h3>

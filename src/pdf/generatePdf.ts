@@ -86,12 +86,12 @@ function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
     isRtl
       ? {
           columns: [
-            { text: data.company?.name || "", alignment: "right", bold: true, fontSize: 14 },
+            { text: data.company?.name || "", alignment: "right", bold: true, fontSize: 16 },
             {
               stack: [
-                { text: data.labels.docTitle, fontSize: 22, bold: true },
-                { text: `${data.labels.num} ${data.invoiceNumber}`, fontSize: 9, color: "#475569" },
-                { text: `${data.labels.date} ${data.invoiceDate}`, fontSize: 9, color: "#475569" },
+                { text: data.labels.docTitle, fontSize: 24, bold: true },
+                { text: `${data.labels.num} ${data.invoiceNumber}`, fontSize: 11, color: "#475569" },
+                { text: `${data.labels.date} ${data.invoiceDate}`, fontSize: 11, color: "#475569" },
               ],
               alignment: "right",
             },
@@ -102,12 +102,12 @@ function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
           columns: [
             {
               stack: [
-                { text: data.labels.docTitle, fontSize: 22, bold: true },
-                { text: `${data.labels.num} ${data.invoiceNumber}`, fontSize: 9, color: "#475569" },
-                { text: `${data.labels.date} ${data.invoiceDate}`, fontSize: 9, color: "#475569" },
+                { text: data.labels.docTitle, fontSize: 24, bold: true },
+                { text: `${data.labels.num} ${data.invoiceNumber}`, fontSize: 11, color: "#475569" },
+                { text: `${data.labels.date} ${data.invoiceDate}`, fontSize: 11, color: "#475569" },
               ],
             },
-            { text: data.company?.name || "", alignment: "right", bold: true, fontSize: 14 },
+            { text: data.company?.name || "", alignment: "right", bold: true, fontSize: 16 },
           ],
           margin: [0, 0, 0, 8],
         }
@@ -119,13 +119,13 @@ function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
   // --- Company & Client ---
   const issuerBlock = (align: string) => ({
     stack: [
-      { text: data.labels.from, bold: true, fontSize: 10, margin: [0, 0, 0, 4] },
-      { text: data.company?.name || "", fontSize: 9, bold: true },
-      data.company?.address ? { text: data.company.address, fontSize: 8, color: "#64748b", margin: [0, 2, 0, 4] } : null,
-      data.company?.nif ? { text: `${data.labels.nif} ${data.company.nif}`, fontSize: 8, color: "#475569" } : null,
-      data.company?.nis ? { text: `${data.labels.nis} ${data.company.nis}`, fontSize: 8, color: "#475569" } : null,
-      data.company?.rc ? { text: `${data.labels.rc} ${data.company.rc}`, fontSize: 8, color: "#475569" } : null,
-      data.company?.ai ? { text: `${data.labels.ai} ${data.company.ai}`, fontSize: 8, color: "#475569" } : null,
+      { text: data.labels.from, bold: true, fontSize: 12, margin: [0, 0, 0, 4] },
+      { text: data.company?.name || "", fontSize: 11, bold: true },
+      data.company?.address ? { text: data.company.address, fontSize: 10, color: "#64748b", margin: [0, 2, 0, 4] } : null,
+      data.company?.nif ? { text: `${data.labels.nif} ${data.company.nif}`, fontSize: 10, color: "#475569" } : null,
+      data.company?.nis ? { text: `${data.labels.nis} ${data.company.nis}`, fontSize: 10, color: "#475569" } : null,
+      data.company?.rc ? { text: `${data.labels.rc} ${data.company.rc}`, fontSize: 10, color: "#475569" } : null,
+      data.company?.ai ? { text: `${data.labels.ai} ${data.company.ai}`, fontSize: 10, color: "#475569" } : null,
     ].filter(Boolean),
     alignment: align as any,
   });
@@ -134,13 +134,13 @@ function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
     data.client
       ? {
           stack: [
-            { text: data.labels.to, bold: true, fontSize: 10, margin: [0, 0, 0, 4] },
-            { text: data.client.name, fontSize: 9, bold: true },
-            data.client.address ? { text: data.client.address, fontSize: 8, color: "#64748b", margin: [0, 2, 0, 4] } : null,
-            data.client.nif ? { text: `${data.labels.nif} ${data.client.nif}`, fontSize: 8, color: "#475569" } : null,
-            data.client.rc ? { text: `${data.labels.rc} ${data.client.rc}`, fontSize: 8, color: "#475569" } : null,
-            data.client.cf ? { text: `${data.labels.cf || "CF:"} ${data.client.cf}`, fontSize: 8, color: "#475569" } : null,
-            data.client.ai ? { text: `${data.labels.ai || "AI:"} ${data.client.ai}`, fontSize: 8, color: "#475569" } : null,
+            { text: data.labels.to, bold: true, fontSize: 12, margin: [0, 0, 0, 4] },
+            { text: data.client.name, fontSize: 11, bold: true },
+            data.client.address ? { text: data.client.address, fontSize: 10, color: "#64748b", margin: [0, 2, 0, 4] } : null,
+            data.client.nif ? { text: `${data.labels.nif} ${data.client.nif}`, fontSize: 10, color: "#475569" } : null,
+            data.client.rc ? { text: `${data.labels.rc} ${data.client.rc}`, fontSize: 10, color: "#475569" } : null,
+            data.client.cf ? { text: `${data.labels.cf || "CF:"} ${data.client.cf}`, fontSize: 10, color: "#475569" } : null,
+            data.client.ai ? { text: `${data.labels.ai || "AI:"} ${data.client.ai}`, fontSize: 10, color: "#475569" } : null,
           ].filter(Boolean),
           alignment: align as any,
         }
@@ -172,10 +172,10 @@ function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
   for (const item of data.items) {
     const amountHt = (item.quantity || 0) * (item.unitPrice || 0);
     tableBody.push([
-      { text: item.description || "—", fontSize: 8, alignment: isRtl ? "right" : "left" },
-      { text: String(item.quantity), fontSize: 8, alignment: "center" },
-      { text: (item.unitPrice || 0).toLocaleString("fr-FR", { minimumFractionDigits: 2 }), fontSize: 8, alignment: isRtl ? "left" : "right" },
-      { text: amountHt.toLocaleString("fr-FR", { minimumFractionDigits: 2 }), fontSize: 8, bold: true, alignment: isRtl ? "left" : "right" },
+      { text: item.description || "—", fontSize: 10, alignment: isRtl ? "right" : "left" },
+      { text: String(item.quantity), fontSize: 10, alignment: "center" },
+      { text: (item.unitPrice || 0).toLocaleString("fr-FR", { minimumFractionDigits: 2 }), fontSize: 10, alignment: isRtl ? "left" : "right" },
+      { text: amountHt.toLocaleString("fr-FR", { minimumFractionDigits: 2 }), fontSize: 10, bold: true, alignment: isRtl ? "left" : "right" },
     ]);
   }
 
@@ -211,8 +211,8 @@ function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
 
   const totalsContent = totalLines.map((line, idx) => ({
     columns: [
-      { text: line.label, fontSize: 8, color: idx === totalLines.length - 1 ? "#0f172a" : "#475569", alignment: isRtl ? "right" : "left" },
-      { text: `${line.value.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} ${currencySuffix}`, fontSize: 8, bold: line.bold || false, alignment: isRtl ? "left" : "right", color: idx === totalLines.length - 1 ? "#0f172a" : "#475569" },
+      { text: line.label, fontSize: 10, color: idx === totalLines.length - 1 ? "#0f172a" : "#475569", alignment: isRtl ? "right" : "left" },
+      { text: `${line.value.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} ${currencySuffix}`, fontSize: 10, bold: line.bold || false, alignment: isRtl ? "left" : "right", color: idx === totalLines.length - 1 ? "#0f172a" : "#475569" },
     ],
     margin: [0, idx === 0 ? 0 : 2, 0, 0],
   }));
@@ -222,8 +222,8 @@ function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
       data.company?.rib
         ? {
             stack: [
-              { text: data.labels.rib, fontSize: 9, bold: true, margin: [0, 0, 0, 4] },
-              { text: data.company.rib, fontSize: 7, color: "#475569", font: "Roboto" },
+              { text: data.labels.rib, fontSize: 11, bold: true, margin: [0, 0, 0, 4] },
+              { text: data.company.rib, fontSize: 9, color: "#475569", font: "Roboto" },
             ],
             alignment: isRtl ? "right" : "left",
           }
@@ -236,7 +236,7 @@ function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
   // --- Amount in Letters ---
   content.push({
     text: data.amountInLetters,
-    fontSize: 9,
+    fontSize: 11,
     italics: true,
     color: "#475569",
     margin: [0, 6, 0, 4],
@@ -252,7 +252,7 @@ function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
   };
   content.push({
     text: `${data.labels.paymentMethod || "Payment method:"} ${paymentLabels[data.paymentMethod] || data.paymentMethod}`,
-    fontSize: 8,
+    fontSize: 10,
     color: "#475569",
     margin: [0, 0, 0, 8],
     alignment: isRtl ? "right" : "left",
@@ -262,11 +262,11 @@ function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
   const sigLine = { canvas: [{ type: "line", x1: 0, y1: 0, x2: 80, y2: 0, lineWidth: 0.5, lineColor: "#cbd5e1" }], margin: [0, 2, 0, 0] };
 
   const leftSig = data.client && !data.hideClientSignature
-    ? { stack: [{ text: data.labels.signatureClient || "", fontSize: 8, color: "#64748b", alignment: "center", margin: [0, 0, 0, 20] }, sigLine], alignment: "center" }
+    ? { stack: [{ text: data.labels.signatureClient || "", fontSize: 10, color: "#64748b", alignment: "center", margin: [0, 0, 0, 20] }, sigLine], alignment: "center" }
     : { text: "", width: "*" };
 
   const rightSig = !data.hideIssuerSignature
-    ? { stack: [{ text: data.labels.signatureIssuer || "", fontSize: 8, color: "#64748b", alignment: "center", margin: [0, 0, 0, 20] }, sigLine], alignment: "center" }
+    ? { stack: [{ text: data.labels.signatureIssuer || "", fontSize: 10, color: "#64748b", alignment: "center", margin: [0, 0, 0, 20] }, sigLine], alignment: "center" }
     : { text: "", width: "*" };
 
   content.push({
@@ -287,12 +287,12 @@ function buildDocDefinition(data: InvoicePdfData, resolvedFont: string): any {
   return {
     pageSize: "A4",
     pageMargins: [30, 30, 30, 30],
-    defaultStyle: { font: resolvedFont, fontSize: 9 },
+    defaultStyle: { font: resolvedFont, fontSize: 11 },
     content,
     styles: {
       tableHeader: {
         bold: true,
-        fontSize: 7.5,
+        fontSize: 11.5,
         color: "#334155",
       },
     },

@@ -30,20 +30,20 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row font-sans selection:bg-slate-900 selection:text-white">
+    <div className="min-h-screen bg-[var(--color-surface)] flex flex-col md:flex-row font-sans selection:bg-primary selection:text-white">
       {/* SIDEBAR (Hidden on Print automatically by print css matching '#printable-invoice-document' only) */}
-      <aside className="print:hidden w-full md:w-64 bg-white text-slate-700 flex flex-col justify-between border-r border-slate-200 shadow-sm">
+      <aside className="print:hidden w-full md:w-64 bg-white text-[var(--color-muted)] flex flex-col justify-between border-r border-[var(--color-border)] shadow-sm">
         <div>
           {/* Logo / Title */}
-          <div className="p-6 border-b border-slate-100 flex items-center gap-3">
-            <div className="h-8 w-8 bg-indigo-600 text-white rounded flex items-center justify-center font-bold shadow-sm">
+          <div className="p-6 border-b border-[var(--color-border)] flex items-center gap-3">
+            <div className="h-9 w-9 bg-primary text-white rounded-lg flex items-center justify-center font-bold shadow-sm text-sm">
               DZ
             </div>
             <div>
-              <h1 className="font-bold text-slate-800 text-sm tracking-wide uppercase">
+              <h1 className="font-bold text-primary-dark text-sm uppercase">
                 {t("appName")}
               </h1>
-              <p className="text-[10px] text-slate-400 font-mono">Algerian Dinars (DZD)</p>
+              <p className="text-[10px] text-[var(--color-muted)] font-mono">Algerian Dinars (DZD)</p>
             </div>
           </div>
 
@@ -60,11 +60,11 @@ export default function App() {
                     onClick={() => setActiveTab(item.id)}
                     className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-indigo-50 text-indigo-700 font-semibold"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        ? "bg-primary-light text-primary font-semibold"
+                        : "text-[var(--color-muted)] hover:bg-[var(--color-surface)] hover:text-primary"
                     }`}
                   >
-                    <Icon size={18} className={isActive ? "text-indigo-600" : "text-slate-400"} />
+                    <Icon size={18} className={isActive ? "text-primary" : "text-[var(--color-muted)]"} />
                     {item.label}
                   </button>
                 );
@@ -72,10 +72,10 @@ export default function App() {
             </div>
 
             {/* Sidebar Last Item: Interface Language Switcher */}
-            <div className="pt-4 border-t border-slate-150">
+            <div className="pt-4 border-t border-[var(--color-border)]">
               <div className="flex items-center gap-2 px-3 mb-2">
-                <Globe size={14} className="text-slate-400" />
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                <Globe size={14} className="text-[var(--color-muted)]" />
+                <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--color-muted)]">
                   Interface Language
                 </span>
               </div>
@@ -91,8 +91,8 @@ export default function App() {
                     onClick={() => changeLanguage(lang.code)}
                     className={`py-1 px-1 rounded text-xs font-semibold border transition-all cursor-pointer ${
                       i18n.language === lang.code
-                        ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                        : "border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        ? "bg-primary text-white border-primary shadow-sm"
+                        : "border-[var(--color-border)] text-[var(--color-muted)] hover:bg-[var(--color-surface)] hover:text-primary"
                     }`}
                   >
                     {lang.label}
@@ -101,7 +101,7 @@ export default function App() {
               </div>
 
               <div className="mt-4 text-center">
-                <p className="text-[9px] text-slate-400 font-mono">
+                <p className="text-[9px] text-[var(--color-muted)] font-mono">
                   Designed for local Desktop/Electron
                 </p>
               </div>

@@ -266,7 +266,7 @@ export default function ProductsManager() {
           <button
             id="add-product-btn"
             onClick={handleOpenAdd}
-            className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white text-sm font-medium px-4 py-2.5 rounded-lg shadow-sm transition-colors cursor-pointer"
           >
             <Plus size={16} />
             {t("addProduct")}
@@ -305,7 +305,7 @@ export default function ProductsManager() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={t("productNamePlaceholder")}
-                className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
               />
             </div>
 
@@ -319,7 +319,7 @@ export default function ProductsManager() {
                 value={unitPrice}
                 onChange={(e) => setUnitPrice(e.target.value)}
                 placeholder="e.g., 45000.00"
-                className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                className="w-full px-3.5 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
               />
             </div>
 
@@ -333,7 +333,7 @@ export default function ProductsManager() {
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm cursor-pointer"
+                className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg text-sm font-medium shadow-sm cursor-pointer"
               >
                 {t("save")}
               </button>
@@ -352,7 +352,7 @@ export default function ProductsManager() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={t("search")}
-          className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+          className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white"
         />
       </div>
 
@@ -409,7 +409,7 @@ export default function ProductsManager() {
               <div>
                 <div className="flex items-start justify-between gap-4 mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                    <div className="p-2 bg-primary-light text-primary rounded-lg">
                       <Tag size={18} />
                     </div>
                     <h3 className="font-semibold text-slate-900 text-sm line-clamp-2">{prod.description}</h3>
@@ -452,7 +452,7 @@ export default function ProductsManager() {
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <FileSpreadsheet className="text-indigo-600" size={18} />
+                  <FileSpreadsheet className="text-primary" size={18} />
                   {t("batchImportTitle")}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -482,8 +482,8 @@ export default function ProductsManager() {
                 onClick={() => document.getElementById("batch-product-file-input")?.click()}
                 className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
                   isDragOver
-                    ? "border-indigo-500 bg-indigo-50/50"
-                    : "border-slate-200 hover:border-indigo-400 hover:bg-slate-50/50"
+                    ? "border-primary bg-primary-light"
+                    : "border-slate-200 hover:border-primary-light hover:bg-[var(--color-surface)]"
                 }`}
               >
                 <input
@@ -512,7 +512,7 @@ export default function ProductsManager() {
                     <button
                       type="button"
                       onClick={handleDownloadExample}
-                      className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer bg-indigo-50/50 hover:bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded transition-all"
+                      className="text-[10px] font-bold text-primary hover:text-primary-dark flex items-center gap-1 cursor-pointer bg-primary-light hover:bg-primary-light border border-primary-light px-2 py-0.5 rounded transition-all"
                     >
                       <Download size={10} />
                       {t("downloadExample")}
@@ -527,7 +527,7 @@ export default function ProductsManager() {
                   value={batchText}
                   onChange={(e) => setBatchText(e.target.value)}
                   placeholder={`E.g. (Tab, comma, or semicolon separated):\nItem/Product name, 45000\nProfessional Consulting, 150000\nInstallation Service, 7500`}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 />
               </div>
 
@@ -586,7 +586,7 @@ export default function ProductsManager() {
                 type="button"
                 onClick={handleExecuteBatchImport}
                 disabled={isImporting || getParsedProductItems().filter(p => p.isValid).length === 0}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
+                className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-medium shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
               >
                 {isImporting && (
                   <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />

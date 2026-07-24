@@ -722,7 +722,7 @@ export default function InvoiceBuilder() {
               <select
                 value={selectedCompanyId}
                 onChange={(e) => setSelectedCompanyId(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
               >
                 {companies.length === 0 ? (
                   <option value="">No companies available. Create one first!</option>
@@ -742,7 +742,7 @@ export default function InvoiceBuilder() {
               <select
                 value={selectedClientId}
                 onChange={(e) => setSelectedClientId(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
               >
                 <option value="none">-- {t("noClientOption")} --</option>
                 {clients.map(cli => (
@@ -767,7 +767,7 @@ export default function InvoiceBuilder() {
                   type="text"
                   value={invoiceNumber}
                   onChange={(e) => setInvoiceNumber(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600 font-mono"
+                  className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary font-mono"
                 />
               </div>
 
@@ -779,7 +779,7 @@ export default function InvoiceBuilder() {
                   type="date"
                   value={invoiceDate}
                   onChange={(e) => setInvoiceDate(e.target.value)}
-                  className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                  className="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 />
               </div>
             </div>
@@ -795,7 +795,7 @@ export default function InvoiceBuilder() {
               <select
                 value={invoiceLang}
                 onChange={(e) => setInvoiceLang(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
               >
                 <option value="fr">Français (French)</option>
                 <option value="ar">العربية (Arabic - RTL Layout)</option>
@@ -824,7 +824,7 @@ export default function InvoiceBuilder() {
                 <button
                   type="button"
                   onClick={handleAddItemRow}
-                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1 cursor-pointer bg-indigo-50/50 hover:bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-md transition-colors"
+                  className="text-xs font-semibold text-primary hover:text-primary-dark flex items-center gap-1 cursor-pointer bg-primary-light hover:bg-primary-light border border-primary-light px-2.5 py-1 rounded-md transition-colors"
                 >
                   <Plus size={12} />
                   {t("addItemRow")}
@@ -871,7 +871,7 @@ export default function InvoiceBuilder() {
                               // Reset select value to allow choosing same item or re-selecting
                               e.target.value = "";
                             }}
-                            className="w-full px-2 py-1 border border-indigo-100 rounded text-[10px] bg-indigo-50/30 text-indigo-700 font-medium focus:outline-none"
+                            className="w-full px-2 py-1 border border-primary-light rounded text-[10px] bg-primary-light/30 text-primary font-medium focus:outline-none"
                             defaultValue=""
                           >
                             <option value="">-- {t("selectSavedItem")} --</option>
@@ -891,13 +891,13 @@ export default function InvoiceBuilder() {
                         value={item.description}
                         onChange={(e) => handleUpdateItem(item.id, "description", e.target.value)}
                         placeholder={t("description")}
-                        className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white focus:outline-none focus:ring-1 focus:ring-indigo-600"
+                        className="w-full px-2.5 py-1.5 border border-slate-200 rounded text-xs bg-white focus:outline-none focus:ring-1 focus:ring-primary"
                       />
                       {item.description && item.unitPrice > 0 && (
                         <button
                           type="button"
                           onClick={() => handleSaveItemToRegistry(item.description, item.unitPrice)}
-                          className="inline-flex items-center gap-1 text-[10px] text-indigo-600 hover:text-indigo-800 font-semibold cursor-pointer transition-colors mt-1.5 bg-indigo-50/50 hover:bg-indigo-50 border border-indigo-100/50 px-1.5 py-0.5 rounded-md"
+                          className="inline-flex items-center gap-1 text-[10px] text-primary hover:text-primary-dark font-semibold cursor-pointer transition-colors mt-1.5 bg-primary-light hover:bg-primary-light border border-primary-light/50 px-1.5 py-0.5 rounded-md"
                           title={t("saveToRegistry")}
                         >
                           <Save size={10} />
@@ -941,7 +941,7 @@ export default function InvoiceBuilder() {
               <select
                 value={globalTvaRate}
                 onChange={(e) => setGlobalTvaRate(parseInt(e.target.value))}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
               >
                 <option value="0">0% (Exonéré)</option>
                 <option value="9">9% (Taux Réduit)</option>
@@ -959,7 +959,7 @@ export default function InvoiceBuilder() {
                     type="checkbox"
                     checked={timbreEnabled}
                     onChange={(e) => setTimbreEnabled(e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600 cursor-pointer"
+                    className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary cursor-pointer"
                   />
                 </div>
                 <p className="text-xs text-slate-400 leading-normal">
@@ -973,7 +973,7 @@ export default function InvoiceBuilder() {
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value as "cash" | "credit" | "cheque" | "debt")}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
               >
                 <option value="cash">{labels.cash}</option>
                 <option value="credit">{labels.credit}</option>
@@ -995,7 +995,7 @@ export default function InvoiceBuilder() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="w-full inline-flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 px-3 rounded-lg shadow-sm transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-primary hover:bg-primary-dark text-white text-xs font-semibold py-2.5 px-3 rounded-lg shadow-sm transition-colors cursor-pointer"
               >
                 <Printer size={14} />
                 {t("printPdf")}
@@ -1042,12 +1042,12 @@ export default function InvoiceBuilder() {
               dir={isRtl ? "rtl" : "ltr"}
             >
               {/* Document Header Section */}
-              <div className="flex justify-between items-start gap-4 border-b-2 border-slate-800 pb-3 mb-4">
+              <div className="flex justify-between items-start gap-4 border-b-2 border-slate-800 pb-3 mb-4 relative after:absolute after:-bottom-[3px] after:left-0 after:w-16 after:h-[3px] after:bg-accent after:rounded-full">
                 <div>
-                  <h1 className="text-2xl font-black tracking-wider text-slate-900 uppercase">
+                  <h1 className="text-[26px] font-black tracking-wider text-slate-900 uppercase">
                     {labels.docTitle}
                   </h1>
-                  <div className="mt-1.5 text-xs space-y-1 text-slate-600 font-mono">
+                  <div className="mt-1.5 text-sm space-y-1 text-slate-600 font-mono">
                     <p>
                       <strong>{labels.num}</strong> <span className="text-slate-900 font-bold">{invoiceNumber || "FACT-YYYYMMDD-###"}</span>
                     </p>
@@ -1069,7 +1069,7 @@ export default function InvoiceBuilder() {
                         <button
                           type="button"
                           onClick={() => setHideDateValue(false)}
-                          className="print:hidden px-1.5 py-0.5 border border-dashed border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 text-slate-400 hover:text-indigo-600 rounded text-[9px] font-semibold inline-flex items-center gap-0.5 cursor-pointer transition-all"
+                          className="print:hidden px-1.5 py-0.5 border border-dashed border-slate-200 hover:border-primary-light hover:bg-primary-light/30 text-slate-400 hover:text-primary rounded text-[9px] font-semibold inline-flex items-center gap-0.5 cursor-pointer transition-all"
                           title="Restore Date"
                         >
                           <Plus size={9} /> Show Date
@@ -1080,15 +1080,15 @@ export default function InvoiceBuilder() {
                 </div>
 
                 <div className={`${isRtl ? "text-left" : "text-right"}`}>
-                  <h2 className="text-base font-bold text-slate-900">{activeCompany?.name || "[Emetteur]"}</h2>
-                  <p className="text-[11px] text-slate-500 max-w-xs mt-0.5 leading-normal">
+                  <h2 className="text-lg font-bold text-slate-900">{activeCompany?.name || "[Emetteur]"}</h2>
+                  <p className="text-[13px] text-slate-500 max-w-xs mt-0.5 leading-normal">
                     {activeCompany?.address || "[Adresse de l'Emetteur]"}
                   </p>
                 </div>
               </div>
 
               {/* Company & Client legal blocks */}
-              <div className={`grid ${activeClient ? "grid-cols-2" : "grid-cols-1"} gap-4 mb-4 text-xs leading-normal`}>
+              <div className={`grid ${activeClient ? "grid-cols-2" : "grid-cols-1"} gap-4 mb-4 text-sm leading-normal`}>
                 {/* Issuer details */}
                 <div className="border border-slate-100 rounded-lg p-3.5 bg-slate-50">
                   <h4 className="font-bold text-slate-900 border-b border-slate-200 pb-1 mb-1.5">
@@ -1096,9 +1096,9 @@ export default function InvoiceBuilder() {
                   </h4>
                   <div className="space-y-0.5">
                     <p className="font-semibold text-slate-800">{activeCompany?.name || "[Nom de l'entreprise]"}</p>
-                    {activeCompany?.address && <p className="text-slate-500 text-[11px]">{activeCompany.address}</p>}
+                    {activeCompany?.address && <p className="text-slate-500 text-[13px]">{activeCompany.address}</p>}
                     
-                    <div className="pt-1.5 font-mono space-y-0.5 text-[10px] text-slate-600">
+                    <div className="pt-1.5 font-mono space-y-0.5 text-[12px] text-slate-600">
                       {activeCompany?.nif && (
                         <p><strong>{labels.nif}</strong> {activeCompany.nif}</p>
                       )}
@@ -1123,9 +1123,9 @@ export default function InvoiceBuilder() {
                     </h4>
                     <div className="space-y-0.5">
                       <p className="font-semibold text-slate-800">{activeClient.name}</p>
-                      {activeClient.address && <p className="text-slate-500 text-[11px]">{activeClient.address}</p>}
+                      {activeClient.address && <p className="text-slate-500 text-[13px]">{activeClient.address}</p>}
                       
-                      <div className="pt-1.5 font-mono space-y-0.5 text-[10px] text-slate-600">
+                      <div className="pt-1.5 font-mono space-y-0.5 text-[12px] text-slate-600">
                         {activeClient.nif && (
                           <p><strong>{labels.nif}</strong> {activeClient.nif}</p>
                         )}
@@ -1146,7 +1146,7 @@ export default function InvoiceBuilder() {
 
               {/* Items Table */}
               <div className="mb-4">
-                <table className="w-full text-left border-collapse text-xs" dir={isRtl ? "rtl" : "ltr"}>
+                <table className="w-full text-left border-collapse text-sm" dir={isRtl ? "rtl" : "ltr"}>
                   <thead>
                     <tr className="border-b-2 border-slate-800 bg-slate-100 text-slate-700 font-bold uppercase tracking-wider">
                       <th className={`py-1.5 px-3 ${isRtl ? "text-right" : "text-left"}`}>{labels.desc}</th>
@@ -1179,19 +1179,19 @@ export default function InvoiceBuilder() {
 
               {/* Financial calculations panel */}
               <div className="grid grid-cols-12 gap-4 mt-4 pt-2 border-t border-slate-200">
-                <div className="col-span-6 text-[10px] text-slate-500 leading-normal">
+                <div className="col-span-6 text-[12px] text-slate-500 leading-normal">
                   {/* Payment instructions / RIB */}
                   {activeCompany?.rib ? (
                     <div>
                       <p className="font-semibold text-slate-700 uppercase tracking-wider mb-0.5">{labels.rib}</p>
-                      <p className="font-mono bg-slate-50 border border-slate-100 rounded px-2.5 py-1 text-[10px] text-slate-600 select-all leading-normal whitespace-pre-wrap">
+                      <p className="font-mono bg-slate-50 border border-slate-100 rounded px-2.5 py-1 text-[12px] text-slate-600 select-all leading-normal whitespace-pre-wrap">
                         {activeCompany.rib}
                       </p>
                     </div>
                   ) : null}
                 </div>
 
-                <div className="col-span-6 space-y-1.5 text-xs">
+                <div className="col-span-6 space-y-1.5 text-sm">
                   <div className="flex justify-between text-slate-600">
                     <span>{labels.totalHt}</span>
                     <span className="font-mono font-medium">
@@ -1222,7 +1222,7 @@ export default function InvoiceBuilder() {
                     </div>
                   )}
 
-                  <div className="flex justify-between text-slate-900 font-black text-sm border-t-2 border-slate-800 pt-1.5 bg-slate-50 p-1.5 rounded">
+                  <div className="flex justify-between text-slate-900 font-black text-base border-t-2 border-slate-800 pt-1.5 bg-slate-50 p-1.5 rounded">
                     <span>{labels.final}</span>
                     <span className="font-mono">
                       {totals.totalFinal.toLocaleString("fr-FR", { minimumFractionDigits: 2 })} {labels.dzd}
@@ -1231,21 +1231,21 @@ export default function InvoiceBuilder() {
                 </div>
 
                 {/* Algerian standard stopping invoice amount in letters */}
-                <div className="col-span-12 mt-2 p-2.5 bg-slate-50 border border-slate-150 rounded-lg leading-relaxed">
-                  <p className="text-[11px] font-semibold text-slate-800 italic">
+                <div className="col-span-12 mt-2 p-2.5 bg-slate-50 border border-[var(--color-border)] rounded-lg leading-relaxed">
+                  <p className="text-[13px] font-semibold text-slate-800 italic">
                     {amountToLetters(totals.totalFinal, invoiceLang)}
                   </p>
                 </div>
 
                 {/* Payment method */}
-                <div className={`col-span-12 mt-1 text-xs ${isRtl ? "text-right" : "text-left"}`}>
+                <div className={`col-span-12 mt-1 text-sm ${isRtl ? "text-right" : "text-left"}`}>
                   <span className="font-semibold text-slate-700">{labels.paymentMethod} </span>
                   <span className="text-slate-800">{labels[paymentMethod]}</span>
                 </div>
               </div>
 
               {/* Stamp space / signature */}
-              <div className="mt-8 grid grid-cols-2 text-center text-xs text-slate-400">
+              <div className="mt-8 grid grid-cols-2 text-center text-sm text-slate-400">
                 {activeClient ? (
                   !hideClientSignature ? (
                     <div className="group relative py-2 px-1 rounded hover:bg-slate-50/50 transition-colors">
@@ -1258,7 +1258,7 @@ export default function InvoiceBuilder() {
                       >
                         <X size={12} />
                       </button>
-                      <p className="uppercase tracking-wider font-semibold text-[10px] text-slate-500 mb-6">
+                      <p className="uppercase tracking-wider font-semibold text-[12px] text-slate-500 mb-6">
                         {labels.signatureClient}
                       </p>
                       <div className="border-b border-dashed border-slate-200 w-32 mx-auto"></div>
@@ -1268,7 +1268,7 @@ export default function InvoiceBuilder() {
                       <button
                         type="button"
                         onClick={() => setHideClientSignature(false)}
-                        className="mx-auto w-32 py-1.5 border border-dashed border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 text-slate-400 hover:text-indigo-600 rounded text-[9px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all"
+                        className="mx-auto w-32 py-1.5 border border-dashed border-slate-200 hover:border-primary-light hover:bg-primary-light/30 text-slate-400 hover:text-primary rounded text-[9px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all"
                         title="Restore Client Signature"
                       >
                         <Plus size={10} /> {labels.signatureClient}
@@ -1290,7 +1290,7 @@ export default function InvoiceBuilder() {
                     >
                       <X size={12} />
                     </button>
-                    <p className="uppercase tracking-wider font-semibold text-[10px] text-slate-500 mb-6">
+                    <p className="uppercase tracking-wider font-semibold text-[12px] text-slate-500 mb-6">
                       {labels.signatureIssuer}
                     </p>
                     <div className="border-b border-dashed border-slate-200 w-32 mx-auto"></div>
@@ -1300,7 +1300,7 @@ export default function InvoiceBuilder() {
                     <button
                       type="button"
                       onClick={() => setHideIssuerSignature(false)}
-                      className="mx-auto w-32 py-1.5 border border-dashed border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 text-slate-400 hover:text-indigo-600 rounded text-[9px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all"
+                      className="mx-auto w-32 py-1.5 border border-dashed border-slate-200 hover:border-primary-light hover:bg-primary-light/30 text-slate-400 hover:text-primary rounded text-[9px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all"
                       title="Restore Issuer Signature"
                     >
                       <Plus size={10} /> {labels.signatureIssuer}
@@ -1332,7 +1332,7 @@ export default function InvoiceBuilder() {
                     ) : (
                       <div className="w-24 h-24 bg-slate-100 animate-pulse rounded" />
                     )}
-                    <span className="text-[8px] text-slate-400 mt-1 uppercase tracking-wider font-mono print:text-slate-500">
+                    <span className="text-[10px] text-slate-400 mt-1 uppercase tracking-wider font-mono print:text-slate-500">
                       Invoice Security QR
                     </span>
                   </div>
@@ -1342,7 +1342,7 @@ export default function InvoiceBuilder() {
                   <button
                     type="button"
                     onClick={() => setHideQrCode(false)}
-                    className="py-1.5 px-3 border border-dashed border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30 text-slate-400 hover:text-indigo-600 rounded text-[9px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all"
+                    className="py-1.5 px-3 border border-dashed border-slate-200 hover:border-primary-light hover:bg-primary-light/30 text-slate-400 hover:text-primary rounded text-[9px] font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all"
                     title="Restore QR Code"
                   >
                     <Plus size={10} /> Show QR Code
@@ -1410,7 +1410,7 @@ export default function InvoiceBuilder() {
                           <div className="flex items-center gap-1.5">
                             <button
                               onClick={() => handleLoadSavedInvoice(inv)}
-                              className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded border border-slate-150 cursor-pointer"
+                              className="p-1.5 text-[var(--color-muted)] hover:text-primary hover:bg-[var(--color-surface)] rounded border border-[var(--color-border)] cursor-pointer"
                               title="Load & Preview"
                             >
                               <FileSpreadsheet size={13} />
@@ -1481,7 +1481,7 @@ export default function InvoiceBuilder() {
                   setDuplicateInvoicePrompt(null);
                   await saveInvoiceDirect(payload, existingId);
                 }}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium shadow-sm cursor-pointer text-center"
+                className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-medium shadow-sm cursor-pointer text-center"
               >
                 Update Existing
               </button>
@@ -1498,7 +1498,7 @@ export default function InvoiceBuilder() {
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <FileSpreadsheet className="text-indigo-600" size={18} />
+                  <FileSpreadsheet className="text-primary" size={18} />
                   {t("batchImportTitle")}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1528,8 +1528,8 @@ export default function InvoiceBuilder() {
                 onClick={() => document.getElementById("batch-file-input")?.click()}
                 className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
                   isDragOver
-                    ? "border-indigo-500 bg-indigo-50/50"
-                    : "border-slate-200 hover:border-indigo-400 hover:bg-slate-50/50"
+                    ? "border-primary bg-primary-light"
+                    : "border-slate-200 hover:border-primary-light hover:bg-[var(--color-surface)]"
                 }`}
               >
                 <input
@@ -1558,7 +1558,7 @@ export default function InvoiceBuilder() {
                     <button
                       type="button"
                       onClick={handleDownloadExample}
-                      className="text-[10px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer bg-indigo-50/50 hover:bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded transition-all"
+                      className="text-[10px] font-bold text-primary hover:text-primary-dark flex items-center gap-1 cursor-pointer bg-primary-light hover:bg-primary-light border border-primary-light px-2 py-0.5 rounded transition-all"
                     >
                       <Download size={10} />
                       {t("downloadExample")}
@@ -1573,7 +1573,7 @@ export default function InvoiceBuilder() {
                   value={batchInputText}
                   onChange={(e) => setBatchInputText(e.target.value)}
                   placeholder={`E.g. (Tab, comma, or semicolon separated):\nItem name, 5, 1200\nProfessional Services, 1, 15000\nProduct XYZ, 10, 450`}
-                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-indigo-600"
+                  className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs font-mono bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
                 />
               </div>
 
@@ -1626,7 +1626,7 @@ export default function InvoiceBuilder() {
                   onClick={() => setBatchImportMode("append")}
                   className={`p-3 border rounded-lg text-left cursor-pointer transition-all ${
                     batchImportMode === "append"
-                      ? "border-indigo-600 bg-indigo-50/20 text-indigo-900"
+                      ? "border-primary bg-primary-light/20 text-primary-dark"
                       : "border-slate-200 hover:border-slate-300 bg-white text-slate-600"
                   }`}
                 >
@@ -1638,7 +1638,7 @@ export default function InvoiceBuilder() {
                   onClick={() => setBatchImportMode("replace")}
                   className={`p-3 border rounded-lg text-left cursor-pointer transition-all ${
                     batchImportMode === "replace"
-                      ? "border-indigo-600 bg-indigo-50/20 text-indigo-900"
+                      ? "border-primary bg-primary-light/20 text-primary-dark"
                       : "border-slate-200 hover:border-slate-300 bg-white text-slate-600"
                   }`}
                 >
@@ -1665,7 +1665,7 @@ export default function InvoiceBuilder() {
                 type="button"
                 onClick={handleExecuteBatchImport}
                 disabled={getParsedBatchItems().filter(p => p.isValid).length === 0}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 bg-primary hover:bg-primary-dark text-white rounded-lg text-xs font-medium shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {t("importValidBtn", { count: getParsedBatchItems().filter(p => p.isValid).length })}
               </button>
